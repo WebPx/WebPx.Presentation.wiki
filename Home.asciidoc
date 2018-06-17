@@ -1,0 +1,17 @@
+# Welcome to the WebPx.Presentation wiki!
+
+The Model-View-Presenter (MVP) pattern is what I've been working to allow the development of UI agnostic development, even if you want to use it on Windows Forms, ASP.NET WebForms, Xamarin Forms or Windows Presentation Foundation.
+
+The recommended layers for development with MVP would be:
+
+- Database
+- Data Access Layer
+- Business Logic
+- Presenter
+- View Contract (IView)
+- View (WinForms, WebForms, etc.)
+
+## ASP.NET Development
+
+To dettach asp.net from programming initialization code for a presenter you would only requiere to install the WebPx.Presentatiion.Web nuget package, which will configure an interceptor for the page creation process, that will detect that the .aspx or .ascx requires a presenter, because it implements a View Contract (IView derived type), and it has been marked with the WebPx.Presentation.ViewAttribute.
+
