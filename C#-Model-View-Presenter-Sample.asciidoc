@@ -1,0 +1,125 @@
+This example contains the recommended development structure to manage the application layers, in the following order:
+
+* Data Model
+* Business Logic
+* View Contract
+* Presenter
+
+NOTE: The Views are separate samples depending on the application type
+
+## Data Model
+For simplicity the recommendation for the Model should be serializable and marked for optimizing the Xml structure
+
+[source,c#]
+----
+namespace WebPx.Globalization
+{
+    [Serializable]
+    public class Country
+    {
+        public Country()
+        {
+
+        }
+
+        [XmlAttribute]
+        public Guid Id { get; set; }
+
+        [XmlAttribute]
+        public string Code { get; set; }
+
+        [XmlAttribute]
+        public string Name { get; set; }
+    }
+}
+----
+
+## Business Logic
+
+This are the services that can be exposed as a Webservice (WCF) or multiple RESTfull WebApis. For Dependency Injection it would simplify the configuration and management of logic for the various technologies you can use to store or transfer data.
+
+[source,c#]
+----
+namespace WebPx.Globalization
+{
+    public class GlobalizationProvider : IGlobalizationProvider
+    {
+        public GlobalizationProvider()
+        {
+            countries = new List<Country>();
+            countries.Add(new Country() { Id = Guid.Empty, Code = "GT0", Name = "Guatemala" });
+        }
+
+        private List<Country> countries;
+
+        public IEnumerable<Country> ListCountries()
+        {
+            return countries.ToArray();
+        }
+    }   
+}
+----
+
+## View Contracts
+
+The View Contract defines what is the minimum implementation that a User Interface has to conform to.
+
+[source,c#]
+----
+using WebPx.Presentation;
+
+namespace WebPx.Globalization.Presentation.Views
+{
+    [View]
+    public interface ICountryListView : IView
+    {
+        // The event that the presenter will respond to
+        event EventHandler LoadItems;
+        // The data that will be provided by the presenter
+        IEnumerable<Country> Items { get; set; }
+    }
+}
+----
+
+## Presenters 
+
+The Presenter will attach to the view events to respond to the user interface actions. For simplicity this example doesn't include Dependency Injection, and the 'Logic Provider' is instantiated manually.
+
+[source,c#]
+----
+using WebPx.Presentation;
+
+namespace WebPx.Globalization.Presentation
+{
+    public class CountryListPresenter : Presenter<ICountryListView>
+    {
+        public CountryListPresenter(ICountryListView view) : base(view)
+        {
+
+        }
+
+        protected override void AttachView(ICountryListView view)
+        {
+            view.LoadItems += View_LoadItems;
+        }
+
+        private GlobalizationProvider _provider;
+
+        public GlobalizationProvider Provider 
+        { 
+            get
+            {
+                if (_provider)
+                    _provider = new GlobalizationProvider();
+                return _provider;
+            }
+        }
+
+        private void View_LoadItems(object sender, EventArgs e)
+        {
+            View.Items = Provider.ListCountries();
+        }
+    }
+}
+----
+
