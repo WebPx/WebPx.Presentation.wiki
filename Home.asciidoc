@@ -15,4 +15,4 @@ The recommended layers for development with MVP would be:
 
 To dettach asp.net from programming initialization code for a presenter you would only requiere to install the WebPx.Presentatiion.Web nuget package, which will configure an interceptor for the page creation process, that will detect that the .aspx or .ascx requires a presenter, because it implements a View Contract (IView derived type), and it has been marked with the WebPx.Presentation.ViewAttribute.
 
-Next Page: C%23-Model-View-Presenter-Sample[C# Model-View-Presenter]
+Next Page: https://github.com/WebPx/WebPx.Presentation/wiki/C%23-Model-View-Presenter-Sample[C# Model-View-Presenter]
